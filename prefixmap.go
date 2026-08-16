@@ -2,6 +2,7 @@ package prefixmap
 
 import (
 	"errors"
+	"fmt"
 	"sort"
 	"strings"
 	"sync"
@@ -29,7 +30,7 @@ func (m *Map) Put(prefix, value string) error {
 		return ErrEmptyPrefix
 	}
 	if len(prefix) > maxPrefixLen {
-		return ErrTooLong
+		return fmt.Errorf("prefixmap: oversized prefix: %s", ErrTooLong)
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
