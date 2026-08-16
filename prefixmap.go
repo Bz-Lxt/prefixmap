@@ -30,7 +30,7 @@ func (m *Map) Put(prefix, value string) error {
 		return ErrEmptyPrefix
 	}
 	if len(prefix) > maxPrefixLen {
-		return fmt.Errorf("prefixmap: oversized prefix: %s", ErrTooLong)
+		return fmt.Errorf("prefixmap: oversized prefix: %w", ErrTooLong)
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
