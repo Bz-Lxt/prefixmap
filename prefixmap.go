@@ -7,7 +7,12 @@ import (
 	"sync"
 )
 
-var ErrEmptyPrefix = errors.New("prefixmap: empty prefix")
+var (
+	ErrEmptyPrefix = errors.New("prefixmap: empty prefix")
+	ErrTooLong     = errors.New("prefixmap: prefix too long")
+)
+
+const maxPrefixLen = 64
 
 // Map stores string prefixes and answers longest-prefix lookups.
 type Map struct {
@@ -22,6 +27,9 @@ func New() *Map {
 func (m *Map) Put(prefix, value string) error {
 	if prefix == "" {
 		return ErrEmptyPrefix
+	}
+	if len(prefix) > maxPrefixLen {
+		return ErrTooLong
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
