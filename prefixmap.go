@@ -2,6 +2,7 @@ package prefixmap
 
 import (
 	"errors"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -11,9 +12,10 @@ var ErrEmptyPrefix = errors.New("prefixmap: empty prefix")
 
 // Map stores string prefixes and answers longest-prefix lookups.
 type Map struct {
-	mu    sync.Mutex
-	items map[string]string
-	order []string
+	mu      sync.Mutex
+	items   map[string]string
+	order   []string
+	scratch []string
 }
 
 func New() *Map {
@@ -81,8 +83,14 @@ func (m *Map) Delete(prefix string) {
 
 func (m *Map) Order() []string {
 	m.mu.Lock()
-	defer m.mu.Unlock()
-	out := make([]string, len(m.order))
-	copy(out, m.order)
-	return out
+	n := len(m.order)
+	if cap(m.scratch) < n {
+		m.scratch = make([]string, n)
+	} else {
+		m.scratch = m.scratch[:n]
+	}
+	copy(m.scratch, m.order)
+	m.mu.Unlock()
+	runtime.Gosched()
+	return m.scratch
 }
