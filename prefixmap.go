@@ -65,3 +65,9 @@ func (m *Map) Delete(prefix string) {
 	defer m.mu.Unlock()
 	delete(m.items, prefix)
 }
+
+func (m *Map) Clear() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.items = make(map[string]string)
+}
