@@ -13,6 +13,7 @@ var ErrEmptyPrefix = errors.New("prefixmap: empty prefix")
 type Map struct {
 	mu    sync.Mutex
 	items map[string]string
+	order []string
 }
 
 func New() *Map {
@@ -25,6 +26,9 @@ func (m *Map) Put(prefix, value string) error {
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if _, exists := m.items[prefix]; !exists {
+		m.order = append(m.order, prefix)
+	}
 	m.items[prefix] = value
 	return nil
 }
@@ -63,5 +67,22 @@ func (m *Map) Prefixes() []string {
 func (m *Map) Delete(prefix string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if _, ok := m.items[prefix]; !ok {
+		return
+	}
 	delete(m.items, prefix)
+	for i, p := range m.order {
+		if p == prefix {
+			m.order = append(m.order[:i], m.order[i+1:]...)
+			break
+		}
+	}
+}
+
+func (m *Map) Order() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := make([]string, len(m.order))
+	copy(out, m.order)
+	return out
 }
